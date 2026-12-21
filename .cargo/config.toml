@@ -1,0 +1,3 @@
+# PDFium is not thread-safe; the engine tests share one library instance.
+[env]
+RUST_TEST_THREADS = "1"

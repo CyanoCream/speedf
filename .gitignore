@@ -1,0 +1,5 @@
+/target
+/installer/target
+/dist
+/dist.zip
+/vendor/pdfium-linux/

@@ -1,0 +1,30 @@
+[package]
+name = "speedf-setup"
+version = "0.1.0"
+edition = "2021"
+description = "Windows installer for Speedf"
+publish = false
+
+# Built after the app: `powershell -File installer\build.ps1` (see README).
+
+[dependencies]
+eframe = "0.37.0"
+rfd = "0.17.2"
+zip = { version = "2.2.0", default-features = false, features = ["deflate"] }
+winreg = "0.55"
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_System_Threading",
+] }
+
+[build-dependencies]
+zip = { version = "2.2.0", default-features = false, features = ["deflate"] }
+winresource = "0.1.20"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
