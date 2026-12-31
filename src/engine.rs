@@ -1512,9 +1512,13 @@ mod tests {
         use std::sync::OnceLock;
         static P: OnceLock<usize> = OnceLock::new();
         let ptr = *P.get_or_init(|| {
-            let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/vendor/pdfium/bin");
+            let dir = if cfg!(target_os = "macos") {
+                concat!(env!("CARGO_MANIFEST_DIR"), "/vendor/pdfium-mac/lib")
+            } else {
+                concat!(env!("CARGO_MANIFEST_DIR"), "/vendor/pdfium/bin")
+            };
             let lib = Pdfium::pdfium_platform_library_name_at_path(dir);
-            let p = Pdfium::new(Pdfium::bind_to_library(lib).expect("pdfium.dll"));
+            let p = Pdfium::new(Pdfium::bind_to_library(lib).expect("PDFium library"));
             Box::leak(Box::new(p)) as *const Pdfium as usize
         });
         unsafe { &*(ptr as *const Pdfium) }
@@ -1948,6 +1952,7 @@ mod tests {
     /// Creates a throw-away self-signed ID in the user's store, signs (with and
     /// without a timestamp, the latter needs internet), verifies, and removes
     /// the ID again. Run with `cargo test -- --ignored`.
+    #[cfg(windows)] // uses the Windows certificate store and PowerShell
     #[test]
     #[ignore]
     fn real_signature_roundtrip() {

@@ -3,6 +3,19 @@
 A native Rust PDF viewer and editor modeled on Nitro PDF Pro's feature set.
 Rendering and editing use PDFium (`pdfium-render`), and the UI uses `egui`/`eframe`.
 
+## Install on macOS
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/CyanoCream/speedf/main/install.sh | bash
+```
+
+Needs macOS 11 or later. The script ([install.sh](install.sh)) picks the Apple
+Silicon or Intel build from the [latest release](https://github.com/CyanoCream/speedf/releases/latest),
+checks its SHA-256 and puts Speedf in Applications. Run it again to update.
+
+The app is not notarised by Apple, so use the command above: a zip downloaded
+with a browser is blocked by Gatekeeper on first open.
+
 ## Build and run
 
 Install Git and the current stable Rust toolchain with [rustup](https://rustup.rs/).
@@ -58,17 +71,18 @@ cargo build --locked --release
 ./target/release/speedf
 ```
 
-To build and open the universal app bundle:
+To build the app bundles, one per architecture to keep each download small:
 
 ```sh
 sh macos/bundle.sh
-open target/Speedf.app
+open target/apple-silicon/Speedf.app   # or target/intel/Speedf.app
 ```
 
 `build.rs` copies `vendor/pdfium-mac/lib/libpdfium.dylib` (universal build 8111)
-next to the binary; the bundle puts it in `Contents/Frameworks`. The bundle is
-ad-hoc signed for the Mac it is built on; distributing it needs a Developer ID
-signature and notarisation.
+next to the binary; each bundle gets only its own architecture of it in
+`Contents/Frameworks`. The bundles are ad-hoc signed. The script also writes
+`dist/Speedf-mac-apple-silicon.zip`, `dist/Speedf-mac-intel.zip` and
+`dist/SHA256SUMS`; `install.sh` needs all three attached to the latest release.
 
 On macOS the window uses a unified title bar: the traffic lights sit at the top
 left of the ribbon, the strip next to them drags the window (double-click
